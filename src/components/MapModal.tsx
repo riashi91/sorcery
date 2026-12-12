@@ -44,7 +44,7 @@ export const MapModal: React.FC<MapModalProps> = ({
   const discoveredCount = hud.visitedRooms.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-lg border border-[#4A5B65] bg-[#1F292E] text-[#ECE7DC] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#38464E] px-5 py-3.5">
           <div>

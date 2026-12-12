@@ -5,7 +5,9 @@ import {
   Gamepad2,
   Image as ImageIcon,
   Music,
+  Pause,
   Pencil,
+  Play,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -83,9 +85,11 @@ export default function App() {
     hintMessage: null,
   }));
 
+  const [isPaused, setIsPaused] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showAssets, setShowAssets] = useState(false);
   const [spriteVersion, setSpriteVersion] = useState(0);
+  const spriteVersionRef = useRef(0);
   const [doorHovered, setDoorHovered] = useState(false);
   const [showTouchPad, setShowTouchPad] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -113,17 +117,28 @@ export default function App() {
 
     let rafId = 0;
     let lastTime = performance.now();
+    let lastStaticSig = '';
 
     const frame = (now: number) => {
       const rawDt = (now - lastTime) / 1000;
       lastTime = now;
       engine.update(rawDt);
 
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          engine.render(ctx);
+      const isStatic =
+        engine.paused ||
+        engine.phase === 'TITLE' ||
+        engine.phase === 'DEFEATED' ||
+        engine.phase === 'VICTORY';
+      const sig = `${engine.phase}|${engine.currentRoomId}|${engine.showGrid}|${engine.editorActive}|${spriteVersionRef.current}`;
+
+      if (!isStatic || sig !== lastStaticSig) {
+        lastStaticSig = sig;
+        const canvas = canvasRef.current;
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            engine.render(ctx);
+          }
         }
       }
       rafId = requestAnimationFrame(frame);
@@ -131,7 +146,8 @@ export default function App() {
     rafId = requestAnimationFrame(frame);
 
     const unsubSprites = subscribeSpritesLoaded(() => {
-      setSpriteVersion((v) => v + 1);
+      spriteVersionRef.current += 1;
+      setSpriteVersion(spriteVersionRef.current);
     });
 
     return () => {
@@ -140,12 +156,28 @@ export default function App() {
     };
   }, []);
 
-  // Pause simulation when Map or Assets modal is open
+  const canPause =
+    hud.phase === 'PLAYING' ||
+    hud.phase === 'ASGARD' ||
+    hud.phase === 'BOSS_DEFEAT_CUTSCENE' ||
+    hud.phase === 'ASCENSION_CUTSCENE';
+
+  // Reset manual pause if run ends or returns to title
+  useEffect(() => {
+    if (!canPause && isPaused) {
+      setIsPaused(false);
+    }
+  }, [canPause, isPaused]);
+
+  // Pause simulation when manually paused or when Map/Assets modal is open
   useEffect(() => {
     if (engineRef.current) {
-      engineRef.current.paused = showMap || showAssets;
+      engineRef.current.paused = isPaused || showMap || showAssets;
+      if (engineRef.current.paused) {
+        engineRef.current.keys.clear();
+      }
     }
-  }, [showMap, showAssets]);
+  }, [isPaused, showMap, showAssets]);
 
   // Keyboard bindings
   useEffect(() => {
@@ -173,13 +205,35 @@ export default function App() {
         return;
       }
 
-      if (e.code === 'Escape') {
-        setShowMap(false);
-        setShowAssets(false);
+      if (e.code === 'KeyP' && !e.repeat && !showAssets && !showMap) {
+        if (
+          eng.phase === 'PLAYING' ||
+          eng.phase === 'ASGARD' ||
+          eng.phase === 'BOSS_DEFEAT_CUTSCENE' ||
+          eng.phase === 'ASCENSION_CUTSCENE'
+        ) {
+          setIsPaused((prev) => !prev);
+        }
+        return;
+      }
+
+      if (e.code === 'Escape' && !e.repeat) {
+        if (showMap || showAssets) {
+          setShowMap(false);
+          setShowAssets(false);
+        } else if (
+          eng.phase === 'PLAYING' ||
+          eng.phase === 'ASGARD' ||
+          eng.phase === 'BOSS_DEFEAT_CUTSCENE' ||
+          eng.phase === 'ASCENSION_CUTSCENE'
+        ) {
+          setIsPaused((prev) => !prev);
+        }
         return;
       }
 
       if (e.code === 'KeyR' && !showAssets && !showMap) {
+        setIsPaused(false);
         eng.startGame();
         return;
       }
@@ -199,10 +253,12 @@ export default function App() {
 
       if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
         if (eng.phase === 'TITLE') {
+          setIsPaused(false);
           eng.startGame();
         } else if (eng.phase === 'DEFEATED') {
+          setIsPaused(false);
           eng.startGame();
-        } else if (!showMap && !showAssets) {
+        } else if (!showMap && !showAssets && !isPaused) {
           eng.triggerAction();
         }
         return;
@@ -227,7 +283,7 @@ export default function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [showMap, showAssets]);
+  }, [isPaused, showMap, showAssets]);
 
   const handleCanvasClick = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
     const eng = engineRef.current;
@@ -445,7 +501,30 @@ export default function App() {
           </button>
 
           <button
-            onClick={() => engineRef.current?.startGame()}
+            onClick={() => {
+              if (!canPause) return;
+              setIsPaused((v) => !v);
+            }}
+            disabled={!canPause}
+            className={`flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
+              !canPause
+                ? 'cursor-not-allowed border-[#2D383F] bg-[#182024] text-[#5B6B74] opacity-60'
+                : isPaused
+                ? 'border-[#F4C44E] bg-[#7B5294]/60 text-[#FFE680]'
+                : 'border-[#3C4B54] bg-[#253238] text-[#D6E0E6] hover:border-[#F4C44E]'
+            }`}
+            title={isPaused ? 'Продовжити гру (P / Esc)' : 'Пауза (P / Esc)'}
+            aria-label={isPaused ? 'Продовжити гру' : 'Пауза'}
+          >
+            {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{isPaused ? 'Продовжити' : 'Пауза'}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              setIsPaused(false);
+              engineRef.current?.startGame();
+            }}
             className="rounded border border-[#3C4B54] bg-[#253238] p-1.5 text-[#D6E0E6] hover:border-[#F4C44E] hover:text-[#F4C44E]"
             title="Рестарт (R)"
             aria-label="Рестарт"
@@ -530,7 +609,7 @@ export default function App() {
 
           {/* TITLE OVERLAY */}
           {hud.phase === 'TITLE' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#12181B]/78 p-4 backdrop-blur-[2px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-[#12181B]/84 p-4">
               <div className="w-full max-w-lg rounded-lg border-2 border-[#5D6B73] bg-[#1F292E]/95 p-5 sm:p-6 text-center shadow-2xl">
                 <div className="mx-auto mb-2 flex justify-center gap-3">
                   <SpritePreview spriteKey="jack_idle" size={44} version={spriteVersion} />
@@ -544,15 +623,78 @@ export default function App() {
                   Звільни 8 ув’язнених чаклунів у {hud.totalRooms} кімнатах (піднеси артефакт до брами і торкнися чаклуна) та знищ по 1 монстру кожного з 6 видів відповідною зброєю. Двері відчиняються по кліку або Space/Enter поруч із ними. Остерігайся водоспадів! Подолай Фінального Боса і відкрий Асгард за допомогою Shooting Star.
                 </p>
                 <div className="mt-3 rounded border border-[#38464E] bg-[#172024] px-3 py-2 text-[11px] text-[#A9B7BF]">
-                  <div>ПК: Стрілки / WASD — політ · Space / Enter / Клік по дверях — увійти або дія · M — карта · R — рестарт</div>
+                  <div>ПК: Стрілки / WASD — політ · Space / Enter / Клік по дверях — увійти або дія · P / Esc — пауза · M — карта · R — рестарт</div>
                   <div className="mt-0.5">Сенсор: віртуальний джойстик зліва та кнопка ДІЯ справа</div>
                 </div>
                 <button
-                  onClick={() => engineRef.current?.startGame()}
+                  onClick={() => {
+                    setIsPaused(false);
+                    engineRef.current?.startGame();
+                  }}
                   className="mt-4 rounded-md border border-[#FFE066] bg-[#7B5294] px-7 py-2.5 font-display text-sm font-bold tracking-wider text-white shadow-md transition-colors hover:bg-[#8E61AB] active:scale-95"
                 >
                   Почати гру
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* PAUSE OVERLAY */}
+          {isPaused && canPause && !showMap && !showAssets && (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#12181B]/84 p-4">
+              <div className="w-full max-w-sm rounded-lg border-2 border-[#5D6B73] bg-[#1F292E]/95 p-5 sm:p-6 text-center shadow-2xl">
+                <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full border border-[#F4C44E]/60 bg-[#253238] text-[#F4C44E]">
+                  <Pause className="h-5 w-5" />
+                </div>
+                <h2 className="font-display text-2xl font-bold tracking-wider text-[#F4C44E]">
+                  Пауза
+                </h2>
+                <p className="mt-1.5 text-xs text-[#CBD6DC]">
+                  {hud.phase === 'ASGARD' || hud.phase === 'ASCENSION_CUTSCENE'
+                    ? 'Асгард'
+                    : `Кімната ${hud.roomId + 1}/${hud.totalRooms}: ${hud.roomName}`}
+                </p>
+                <div className="mt-2.5 flex items-center justify-center gap-3 rounded border border-[#38464E] bg-[#172024] px-3 py-1.5 font-mono-num text-[11px] text-[#D8E2E8]">
+                  <span>Енергія {energyPct}%</span>
+                  <span className="text-[#5D6B73]">·</span>
+                  <span>Чаклуни {hud.rescuedWizards.length}/8</span>
+                  <span className="text-[#5D6B73]">·</span>
+                  <span>Монстри {hud.totalKills}/6</span>
+                </div>
+                <div className="mt-4 flex flex-col gap-2">
+                  <button
+                    onClick={() => setIsPaused(false)}
+                    className="flex items-center justify-center gap-2 rounded-md border border-[#FFE066] bg-[#7B5294] px-5 py-2.5 font-display text-sm font-bold tracking-wider text-white shadow-md transition-colors hover:bg-[#8E61AB] active:scale-95"
+                  >
+                    <Play className="h-4 w-4" />
+                    <span>Продовжити гру</span>
+                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => {
+                        setShowAssets(false);
+                        setShowMap(true);
+                      }}
+                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#3C4B54] bg-[#253238] px-3 py-2 text-xs font-medium text-[#D6E0E6] transition-colors hover:border-[#F4C44E]"
+                    >
+                      <Compass className="h-3.5 w-3.5" />
+                      <span>Карта (M)</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsPaused(false);
+                        engineRef.current?.startGame();
+                      }}
+                      className="flex items-center justify-center gap-1.5 rounded-md border border-[#3C4B54] bg-[#253238] px-3 py-2 text-xs font-medium text-[#D6E0E6] transition-colors hover:border-[#F4C44E] hover:text-[#F4C44E]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>Рестарт (R)</span>
+                    </button>
+                  </div>
+                </div>
+                <div className="mt-3 text-[11px] text-[#8EA0AA]">
+                  Натисни P або Esc, щоб продовжити
+                </div>
               </div>
             </div>
           )}
@@ -582,7 +724,7 @@ export default function App() {
 
           {/* VICTORY OVERLAY */}
           {hud.phase === 'VICTORY' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#1A132B]/85 p-4 backdrop-blur-[2px]">
+            <div className="absolute inset-0 flex items-center justify-center bg-[#1A132B]/88 p-4">
               <div className="w-full max-w-md rounded-lg border-2 border-[#F4C44E] bg-[#251C3D]/95 p-6 text-center shadow-2xl">
                 <div className="mx-auto mb-3 flex flex-wrap items-center justify-center gap-1.5">
                   {ALL_WIZARD_COLORS.slice(0, 4).map((wc) => (

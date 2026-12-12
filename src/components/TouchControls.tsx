@@ -65,7 +65,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           }
         }}
         onPointerCancel={resetStick}
-        className="pointer-events-auto relative flex h-24 w-24 touch-none items-center justify-center rounded-full border-2 border-[#5D6B73]/80 bg-[#1B2429]/80 shadow-lg backdrop-blur-xs"
+        className="pointer-events-auto relative flex h-24 w-24 touch-none items-center justify-center rounded-full border-2 border-[#5D6B73]/80 bg-[#1B2429]/90 shadow-lg"
         aria-label="Віртуальний джойстик"
       >
         <div className="h-12 w-12 rounded-full border border-[#4A5B65]/50" />

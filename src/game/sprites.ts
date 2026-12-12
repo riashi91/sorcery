@@ -317,6 +317,15 @@ export const REFERENCE_SHEET_PRESET: SpriteConfigMap = {
 
   ghost: { src: './assets/aistudio/68c620f5-9b88-4e2c-9a3a-e26b6f680888_8ea491c2.jpg', cols: 2, rows: 2, frame: 2, chromaKey: true },
   evil_warlock: { src: './assets/aistudio/68c620f5-9b88-4e2c-9a3a-e26b6f680888_8ea491c2.jpg', cols: 2, rows: 2, frame: 3, chromaKey: true },
+  final_boss: {
+    src: './assets/aistudio/Gemini_Generated_Image_ljowgxljowgxljow_4cf2ba66.jpeg',
+    sx: 250,
+    sy: 100,
+    sw: 1804,
+    sh: 1460,
+    chromaKey: true,
+    interiorChromaKey: true,
+  },
 };
 
 const proceduralCache = new Map<SpriteKey, HTMLCanvasElement>();
@@ -329,19 +338,28 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
   c.height = h;
   const ctx = c.getContext('2d')!;
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingQuality = 'medium';
   return [c, ctx];
 }
 
 const spriteListeners = new Set<() => void>();
+let notifyTimer: number | null = null;
 
 export function subscribeSpritesLoaded(cb: () => void): () => void {
   spriteListeners.add(cb);
   return () => spriteListeners.delete(cb);
 }
 
-function notifySpritesLoaded() {
-  for (const cb of spriteListeners) cb();
+function notifySpritesLoaded(immediate = false) {
+  if (typeof window === 'undefined' || immediate) {
+    for (const cb of spriteListeners) cb();
+    return;
+  }
+  if (notifyTimer !== null) return;
+  notifyTimer = window.setTimeout(() => {
+    notifyTimer = null;
+    for (const cb of spriteListeners) cb();
+  }, 40);
 }
 
 function persistSpriteConfig() {
@@ -390,24 +408,46 @@ function processSpriteCrop(img: HTMLImageElement, cfg: SpriteConfigEntry): HTMLC
     sh = Math.max(8, sh - insetT - insetB);
   }
 
-  const cw = Math.max(8, sw);
-  const ch = Math.max(8, sh);
-  const [c, ctx] = makeCanvas(cw, ch);
-  ctx.drawImage(img, sx, sy, cw, ch, 0, 0, cw, ch);
+  // Fast path for non-chromaKey scenes/textures: cap at HD canvas size (1280x720) with zero CPU getImageData readback
+  if (!cfg.chromaKey) {
+    const maxW = 1280;
+    const maxH = 720;
+    const scale = Math.min(1, maxW / Math.max(1, sw), maxH / Math.max(1, sh));
+    const cw = Math.max(8, Math.round(sw * scale));
+    const ch = Math.max(8, Math.round(sh * scale));
+    const [c, ctx] = makeCanvas(cw, ch);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+    return c;
+  }
 
-  // Check if the original source image already has transparent border pixels BEFORE applying excludeRect
-  const rawImgData = ctx.getImageData(0, 0, cw, ch);
-  const rawD = rawImgData.data;
+  // Cap chroma-key working resolution so giant assets (e.g. 1804x1460 boss or 1024x1024 icons)
+  // process >10x faster while remaining >= 2x sharper than canvas display resolution
+  const maxWorkDim = 480;
+  const workScale = Math.min(1, maxWorkDim / Math.max(1, sw, sh));
+  const cw = Math.max(8, Math.round(sw * workScale));
+  const ch = Math.max(8, Math.round(sh * workScale));
+  const [c, ctx] = makeCanvas(cw, ch);
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+
+  // Check if the original source image already has transparent border pixels via 1px edge strips BEFORE excludeRect
+  const topRow = ctx.getImageData(0, 0, cw, 1).data;
+  const botRow = ctx.getImageData(0, ch - 1, cw, 1).data;
   let hasAlphaBorder = false;
-  for (let x = 0; x < cw; x += Math.max(1, Math.floor(cw / 16))) {
-    if (rawD[x * 4 + 3] < 240 || rawD[((ch - 1) * cw + x) * 4 + 3] < 240) {
+  const stepX = Math.max(1, Math.floor(cw / 16));
+  for (let x = 0; x < cw; x += stepX) {
+    if (topRow[x * 4 + 3] < 240 || botRow[x * 4 + 3] < 240) {
       hasAlphaBorder = true;
       break;
     }
   }
 
   if (cfg.excludeRect) {
-    ctx.clearRect(cfg.excludeRect.x, cfg.excludeRect.y, cfg.excludeRect.w, cfg.excludeRect.h);
+    ctx.clearRect(
+      cfg.excludeRect.x * workScale,
+      cfg.excludeRect.y * workScale,
+      cfg.excludeRect.w * workScale,
+      cfg.excludeRect.h * workScale
+    );
   }
 
   const imgData = ctx.getImageData(0, 0, cw, ch);
@@ -655,9 +695,9 @@ function initSpriteRegistry() {
             void preloadSpriteEntry(k as SpriteKey, entry);
           }
         }
-        // Ensure any newly bundled room backgrounds load automatically if not explicitly overridden
+        // Ensure any newly bundled room backgrounds & boss sprite load automatically if not explicitly overridden
         for (const [k, entry] of Object.entries(REFERENCE_SHEET_PRESET)) {
-          if (k.startsWith('bg_') && entry && !(k in parsed.entries)) {
+          if ((k.startsWith('bg_') || k === 'final_boss') && entry && !(k in parsed.entries)) {
             SPRITE_CONFIG[k as SpriteKey] = { ...entry };
             void preloadSpriteEntry(k as SpriteKey, entry);
           }

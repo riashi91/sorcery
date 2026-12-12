@@ -145,6 +145,7 @@ export class SorceryEngine {
 
   private onHudChange: (state: GameHUDState) => void;
   private lastHudEmit = 0;
+  private lastHudSig = '';
 
   constructor(onHudChange: (state: GameHUDState) => void) {
     this.onHudChange = onHudChange;
@@ -309,10 +310,13 @@ export class SorceryEngine {
   }
 
   public emitHud(force = false): void {
-    if (force || this.worldTime - this.lastHudEmit > 0.12) {
-      this.lastHudEmit = this.worldTime;
-      this.onHudChange(this.getHudState());
-    }
+    if (!force && this.worldTime - this.lastHudEmit < 0.16) return;
+    const roundedEnergy = Math.round(this.jack.energy);
+    const sig = `${this.phase}|${roundedEnergy}|${this.energyBreakdown.totalRate}|${this.currentRoomId}|${this.jack.heldItem ?? ''}|${this.jack.state}|${this.rescuedWizards.length}|${this.getTotalQuestKills()}|${this.bossDefeated}|${this.asgardUnlocked}|${this.hintMessage ?? ''}|${this.showGrid}|${this.editorActive}`;
+    if (!force && sig === this.lastHudSig) return;
+    this.lastHudEmit = this.worldTime;
+    this.lastHudSig = sig;
+    this.onHudChange(this.getHudState());
   }
 
   public addFloatingText(x: number, y: number, text: string, color = '#F4C44E'): void {
@@ -1342,11 +1346,9 @@ export class SorceryEngine {
       return;
     }
 
-    // 6. Drop currently held item safely onto the platform below Jack
+    // 6. Drop currently held item safely onto a dry platform below Jack
     if (this.jack.heldItem) {
       const droppedId = this.jack.heldItem;
-      this.jack.heldItem = null;
-      let dropY = this.jack.y + this.jack.h - 24;
       const cx = this.jack.x + this.jack.w / 2;
       let bestTop = 316;
       let foundPlat = false;
@@ -1358,13 +1360,30 @@ export class SorceryEngine {
           }
         }
       }
-      dropY = bestTop - 24;
+      const dropX = Math.max(20, Math.min(GAME_WIDTH - 42, Math.round(this.jack.x)));
+      const dropY = Math.round(bestTop - 24);
+      const hitsWater = (room.waterZones ?? []).some((wz) =>
+        this.rectsOverlap({ x: dropX, y: dropY, w: 24, h: 24 }, wz, 4)
+      );
+      const hitsWaterfall = (room.waterfalls ?? []).some((wf) =>
+        this.rectsOverlap({ x: dropX, y: dropY, w: 24, h: 24 }, wf, 4)
+      );
+      const insideLockedAlcove =
+        Boolean(room.prisoner && !this.unlockedGates.has(room.id) && dropX + 24 >= room.prisoner.gateX - 4);
+
+      if (!foundPlat || hitsWater || hitsWaterfall || insideLockedAlcove) {
+        soundEngine.playSfx('blocked');
+        this.addFloatingText(cx, this.jack.y - 10, 'Підлети до платформи, щоб покласти!', '#FF9E66');
+        return;
+      }
+
+      this.jack.heldItem = null;
       const list = this.roomItems.get(room.id) ?? [];
       list.push({
         uid: `drop_${Date.now()}_${Math.random()}`,
         itemId: droppedId,
-        x: Math.max(20, Math.min(GAME_WIDTH - 42, Math.round(this.jack.x))),
-        y: Math.round(dropY),
+        x: dropX,
+        y: dropY,
         roomId: room.id,
         consumed: false,
         bobPhase: 0,
@@ -1471,7 +1490,7 @@ export class SorceryEngine {
 
   public render(ctx: CanvasRenderingContext2D): void {
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = 'medium';
     ctx.save();
     ctx.scale(CANVAS_SCALE, CANVAS_SCALE);
 
@@ -2638,31 +2657,24 @@ export class SorceryEngine {
       ctx.ellipse(cx, bottomY, 12.5 * scale - bob * 0.25, 3.6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dual-layer luminous magic aura
-      const outerHalo = ctx.createRadialGradient(cx, cy, 2, cx, cy, 24 * scale);
-      outerHalo.addColorStop(0, `${itemColor}70`);
-      outerHalo.addColorStop(0.55, `${itemColor}28`);
-      outerHalo.addColorStop(1, `${itemColor}00`);
-      ctx.fillStyle = outerHalo;
+      // Fast dual-layer luminous magic aura (avoids heavy per-frame gradient allocations & shadowBlur)
+      ctx.fillStyle = `${itemColor}24`;
       ctx.beginPath();
-      ctx.arc(cx, cy, 24 * scale, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 20 * scale, 0, Math.PI * 2);
       ctx.fill();
 
-      const innerCore = ctx.createRadialGradient(cx, cy, 1, cx, cy, 12 * scale);
-      innerCore.addColorStop(0, 'rgba(255, 250, 224, 0.45)');
-      innerCore.addColorStop(1, 'rgba(255, 250, 224, 0)');
-      ctx.fillStyle = innerCore;
+      ctx.fillStyle = 'rgba(255, 248, 210, 0.22)';
       ctx.beginPath();
-      ctx.arc(cx, cy, 12 * scale, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 11 * scale, 0, Math.PI * 2);
       ctx.fill();
 
-      // Sharp dark contour separation around enlarged item sprite
-      ctx.save();
-      ctx.shadowColor = 'rgba(6, 10, 14, 0.96)';
-      ctx.shadowBlur = 4.5;
-      ctx.shadowOffsetY = 1;
+      // Crisp dark separation backing without expensive Canvas2D shadowBlur
+      ctx.fillStyle = 'rgba(8, 12, 16, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 1.5, 11.5 * scale, 10.5 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       this.drawSpriteFit(ctx, spr, box.x, box.y + bob, box.w, box.h, true);
-      ctx.restore();
 
       // Subtle orbiting magic sparkles & specular diamond glint
       for (let spIdx = 0; spIdx < 3; spIdx++) {
@@ -2766,21 +2778,28 @@ export class SorceryEngine {
       }
     }
 
-    // Final Boss (~2.4x Jack's height = 96x96px)
-    if (room.isBossRoom && !this.bossDefeated) {
+    // Final Boss (~2.35x Jack's height = 112x94px); also stays visible dissolving during defeat cutscene
+    if (room.isBossRoom && (!this.bossDefeated || this.phase === 'BOSS_DEFEAT_CUTSCENE')) {
       const bSpr = getSpriteDrawable('final_boss');
-      const bob = Math.sin(this.boss.phase * 2) * 3.5;
+      const isDissolving = this.phase === 'BOSS_DEFEAT_CUTSCENE';
+      const bob = isDissolving ? 0 : Math.sin(this.boss.phase * 2) * 3.5;
+      const jitterX = isDissolving ? Math.sin(this.cutsceneTimer * 48) * 3.5 : 0;
+      const bossAlpha = isDissolving ? Math.max(0, 1 - this.cutsceneTimer / 2.7) : 1;
       const bcx = this.boss.x + this.boss.w / 2;
       const bcy = this.boss.y + this.boss.h / 2 + bob;
+
+      ctx.save();
+      ctx.globalAlpha = bossAlpha;
       const bg = ctx.createRadialGradient(bcx, bcy, 12, bcx, bcy, 66);
-      bg.addColorStop(0, 'rgba(255, 59, 78, 0.36)');
+      bg.addColorStop(0, isDissolving ? 'rgba(255, 224, 102, 0.48)' : 'rgba(255, 59, 78, 0.36)');
       bg.addColorStop(1, 'rgba(255, 59, 78, 0)');
       ctx.fillStyle = bg;
       ctx.beginPath();
       ctx.arc(bcx, bcy, 66, 0, Math.PI * 2);
       ctx.fill();
 
-      this.drawSpriteFit(ctx, bSpr, this.boss.x - 6, this.boss.y - 6 + bob, 96, 96, false);
+      this.drawSpriteFit(ctx, bSpr, this.boss.x - 14 + jitterX, this.boss.y - 5 + bob, 112, 94, false);
+      ctx.restore();
     }
 
     // Wizard Jack
@@ -2818,34 +2837,36 @@ export class SorceryEngine {
     if (this.jack.heldItem && this.jack.state !== 'DEFEATED') {
       const hSpr = getSpriteDrawable(this.jack.heldItem);
       const hSize = Math.round(25 * this.getItemDrawScale(this.jack.heldItem));
-      ctx.save();
-      ctx.shadowColor = 'rgba(6, 10, 14, 0.9)';
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetY = 1;
+      const hcx = this.jack.x + 12;
+      const hcy = this.jack.y + jBob - hSize / 2 - 7;
+      ctx.fillStyle = 'rgba(10, 14, 20, 0.45)';
+      ctx.beginPath();
+      ctx.arc(hcx, hcy + 1, hSize * 0.48, 0, Math.PI * 2);
+      ctx.fill();
       this.drawSpriteFit(
         ctx,
         hSpr,
-        this.jack.x + 12 - hSize / 2,
+        hcx - hSize / 2,
         this.jack.y + jBob - hSize - 7,
         hSize,
         hSize,
         false
       );
-      ctx.restore();
     }
   }
 
   private renderLayer4Effects(ctx: CanvasRenderingContext2D, room: RoomDef): void {
-    // Ambient golden forest motes (smooth glowing orbs)
+    // Ambient golden forest motes (lightweight layered orbs without per-frame gradient allocations)
     for (let i = 0; i < 8; i++) {
       const mx = ((i * 89 + this.worldTime * 14) % (GAME_WIDTH - 40)) + 20;
       const my = 120 + Math.sin(this.worldTime * 1.3 + i * 2) * 65 + (i % 3) * 35;
-      const g = ctx.createRadialGradient(mx, my, 0.5, mx, my, 4.5);
-      g.addColorStop(0, 'rgba(255, 232, 130, 0.75)');
-      g.addColorStop(1, 'rgba(244, 196, 78, 0)');
-      ctx.fillStyle = g;
+      ctx.fillStyle = 'rgba(244, 196, 78, 0.22)';
       ctx.beginPath();
-      ctx.arc(mx, my, 4.5, 0, Math.PI * 2);
+      ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 244, 180, 0.72)';
+      ctx.beginPath();
+      ctx.arc(mx, my, 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
