@@ -1,0 +1,6 @@
+{
+  "name": "Sorcery+ Pixel Remake",
+  "description": "A dark folklore fantasy pixel-art remake of Sorcery+ with 40 connected rooms, 8 imprisoned wizards, 6 monster classes, a Final Boss, Asgard finale, level editor, and custom SPRITE_CONFIG loader.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

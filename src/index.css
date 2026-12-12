@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: #182024;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-display {
+  font-family: "Cinzel", Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.pixelated {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.game-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Custom thin dark slate scrollbar for modals */
+.celtic-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.celtic-scroll::-webkit-scrollbar-track {
+  background: #1d262b;
+}
+
+.celtic-scroll::-webkit-scrollbar-thumb {
+  background: #485963;
+  border-radius: 3px;
+}
+
+.celtic-scroll::-webkit-scrollbar-thumb:hover {
+  background: #7b5294;
+}
