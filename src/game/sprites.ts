@@ -254,21 +254,21 @@ export const SPRITE_CONFIG: SpriteConfigMap = {};
 
 // Bundled high-detail sheets & 8 distinct pixel-art room backdrops from public/assets/aistudio
 export const REFERENCE_SHEET_PRESET: SpriteConfigMap = {
-  room_bg: { src: '/assets/aistudio/37516923-7a0a-47ed-af96-dab6dd39ff7e_415a1ae8.jpg', chromaKey: false },
-  bg_towers_roof: { src: '/assets/aistudio/Gemini_Generated_Image_owt1kbowt1kbowt1_63531ec0.jpeg', chromaKey: false },
-  bg_colonnade: { src: '/assets/aistudio/Gemini_Generated_Image_ehzvx9ehzvx9ehzv_cec3ae35.jpeg', chromaKey: false },
-  bg_forest_stones: { src: '/assets/aistudio/Gemini_Generated_Image_j07i64j07i64j07i_c25875da.jpeg', chromaKey: false },
-  bg_courtyard_stream: { src: '/assets/aistudio/Gemini_Generated_Image_46za1x46za1x46za_6880b314.jpeg', chromaKey: false },
-  bg_fortress_terrace: { src: '/assets/aistudio/Gemini_Generated_Image_uoyewpuoyewpuoye__1__24edb760.jpeg', chromaKey: false },
-  bg_aqueduct_castle: { src: '/assets/aistudio/Gemini_Generated_Image_uoyewpuoyewpuoye_672a8b70.jpeg', chromaKey: false },
-  bg_forest_stream: { src: '/assets/aistudio/Gemini_Generated_Image_di3v7ydi3v7ydi3v_0c74b592.jpeg', chromaKey: false },
-  bg_arch_bridge: { src: '/assets/aistudio/Gemini_Generated_Image_ibkbhjibkbhjibkb_b3ae1ad3.jpeg', chromaKey: false },
+  room_bg: { src: './assets/aistudio/37516923-7a0a-47ed-af96-dab6dd39ff7e_415a1ae8.jpg', chromaKey: false },
+  bg_towers_roof: { src: './assets/aistudio/Gemini_Generated_Image_owt1kbowt1kbowt1_63531ec0.jpeg', chromaKey: false },
+  bg_colonnade: { src: './assets/aistudio/Gemini_Generated_Image_ehzvx9ehzvx9ehzv_cec3ae35.jpeg', chromaKey: false },
+  bg_forest_stones: { src: './assets/aistudio/Gemini_Generated_Image_j07i64j07i64j07i_c25875da.jpeg', chromaKey: false },
+  bg_courtyard_stream: { src: './assets/aistudio/Gemini_Generated_Image_46za1x46za1x46za_6880b314.jpeg', chromaKey: false },
+  bg_fortress_terrace: { src: './assets/aistudio/Gemini_Generated_Image_uoyewpuoyewpuoye__1__24edb760.jpeg', chromaKey: false },
+  bg_aqueduct_castle: { src: './assets/aistudio/Gemini_Generated_Image_uoyewpuoyewpuoye_672a8b70.jpeg', chromaKey: false },
+  bg_forest_stream: { src: './assets/aistudio/Gemini_Generated_Image_di3v7ydi3v7ydi3v_0c74b592.jpeg', chromaKey: false },
+  bg_arch_bridge: { src: './assets/aistudio/Gemini_Generated_Image_ibkbhjibkbhjibkb_b3ae1ad3.jpeg', chromaKey: false },
 
-  jack_idle: { src: '/assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 96, sy: 82, sw: 210, sh: 192, chromaKey: true },
-  jack_fly_left: { src: '/assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 388, sy: 88, sw: 240, sh: 184, chromaKey: true },
-  jack_fly_right: { src: '/assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 684, sy: 88, sw: 245, sh: 184, chromaKey: true },
+  jack_idle: { src: './assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 96, sy: 82, sw: 210, sh: 192, chromaKey: true },
+  jack_fly_left: { src: './assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 388, sy: 88, sw: 240, sh: 184, chromaKey: true },
+  jack_fly_right: { src: './assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 684, sy: 88, sw: 245, sh: 184, chromaKey: true },
   jack_eats: {
-    src: '/assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg',
+    src: './assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg',
     sx: 94,
     sy: 312,
     sw: 236,
@@ -276,47 +276,47 @@ export const REFERENCE_SHEET_PRESET: SpriteConfigMap = {
     chromaKey: true,
     excludeRect: { x: 132, y: 0, w: 104, h: 74 },
   },
-  cauldron: { src: '/assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 414, sy: 368, sw: 192, sh: 164, chromaKey: true },
-  jack_defeated: { src: '/assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 690, sy: 392, sw: 240, sh: 146, chromaKey: true },
+  cauldron: { src: './assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 414, sy: 368, sw: 192, sh: 164, chromaKey: true },
+  jack_defeated: { src: './assets/aistudio/c85bb682-2807-4684-a96a-f594069fc9fc_02122a4b.jpg', sx: 690, sy: 392, sw: 240, sh: 146, chromaKey: true },
 
-  spellbook: { src: '/assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 0, chromaKey: true },
-  sword: { src: '/assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 1, chromaKey: true },
+  spellbook: { src: './assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 0, chromaKey: true },
+  sword: { src: './assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 1, chromaKey: true },
   ruby_heart: { src: goldenHeartIconUrl, chromaKey: true },
-  celtic_key: { src: '/assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 3, chromaKey: true, interiorChromaKey: true },
-  mana_potion: { src: '/assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 4, chromaKey: true },
-  royal_crown: { src: '/assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 5, chromaKey: true },
-  gold_pouch: { src: '/assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 6, chromaKey: true },
-  shooting_star: { src: '/assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 7, chromaKey: true },
+  celtic_key: { src: './assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 3, chromaKey: true, interiorChromaKey: true },
+  mana_potion: { src: './assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 4, chromaKey: true },
+  royal_crown: { src: './assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 5, chromaKey: true },
+  gold_pouch: { src: './assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 6, chromaKey: true },
+  shooting_star: { src: './assets/aistudio/7bf695e9-0565-4f08-9c80-1a86717858a8_5805ce8a.webp', cols: 3, rows: 3, frame: 7, chromaKey: true },
   ancient_scroll: { src: ancientScrollIconUrl, chromaKey: true },
 
-  axe: { src: '/assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 0, chromaKey: true, noBorderInset: true },
-  laser_sword: { src: '/assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 1, chromaKey: true, noBorderInset: true },
-  mirror: { src: '/assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 2, chromaKey: true, noBorderInset: true },
-  bow: { src: '/assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 3, chromaKey: true, interiorChromaKey: true, noBorderInset: true },
-  candle: { src: '/assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 4, chromaKey: true, noBorderInset: true },
-  golden_lyre: { src: '/assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 5, chromaKey: true, interiorChromaKey: true, noBorderInset: true },
+  axe: { src: './assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 0, chromaKey: true, noBorderInset: true },
+  laser_sword: { src: './assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 1, chromaKey: true, noBorderInset: true },
+  mirror: { src: './assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 2, chromaKey: true, noBorderInset: true },
+  bow: { src: './assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 3, chromaKey: true, interiorChromaKey: true, noBorderInset: true },
+  candle: { src: './assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 4, chromaKey: true, noBorderInset: true },
+  golden_lyre: { src: './assets/aistudio/image_64fca294.png', cols: 3, rows: 2, frame: 5, chromaKey: true, interiorChromaKey: true, noBorderInset: true },
 
-  wizard_turquoise: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 0, chromaKey: true },
-  wizard_emerald: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 1, chromaKey: true },
-  wizard_purple: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 2, chromaKey: true },
-  wizard_gold: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 3, chromaKey: true },
-  wizard_white: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 4, chromaKey: true },
-  wizard_red: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 5, chromaKey: true },
-  wizard_blue: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 6, chromaKey: true },
-  wizard_silver: { src: '/assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 7, chromaKey: true },
+  wizard_turquoise: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 0, chromaKey: true },
+  wizard_emerald: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 1, chromaKey: true },
+  wizard_purple: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 2, chromaKey: true },
+  wizard_gold: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 3, chromaKey: true },
+  wizard_white: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 4, chromaKey: true },
+  wizard_red: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 5, chromaKey: true },
+  wizard_blue: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 6, chromaKey: true },
+  wizard_silver: { src: './assets/aistudio/33c7e05d-b0f8-4a9e-b9fa-c34e8cec9040_2b53aa1b.webp', cols: 4, rows: 2, frame: 7, chromaKey: true },
 
-  door_closed: { src: '/assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 0, chromaKey: true },
-  door_open: { src: '/assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 1, chromaKey: true },
-  asgard_door_closed: { src: '/assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 0, chromaKey: true },
-  asgard_door_open: { src: '/assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 1, chromaKey: true },
+  door_closed: { src: './assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 0, chromaKey: true },
+  door_open: { src: './assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 1, chromaKey: true },
+  asgard_door_closed: { src: './assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 0, chromaKey: true },
+  asgard_door_open: { src: './assets/aistudio/8f14226f-0660-4773-9c6f-9ad9156e3c95_3c410695.webp', cols: 2, rows: 1, frame: 1, chromaKey: true },
 
-  astral_eyeball: { src: '/assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 0, chromaKey: true },
-  crimson_beholder: { src: '/assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 1, chromaKey: true },
-  tribal_mask: { src: '/assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 2, chromaKey: true },
-  boar_head: { src: '/assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 3, chromaKey: true },
+  astral_eyeball: { src: './assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 0, chromaKey: true },
+  crimson_beholder: { src: './assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 1, chromaKey: true },
+  tribal_mask: { src: './assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 2, chromaKey: true },
+  boar_head: { src: './assets/aistudio/f1df1491-4b70-4bc6-b958-e09aa4ba493a_4fa2296e.webp', cols: 2, rows: 2, frame: 3, chromaKey: true },
 
-  ghost: { src: '/assets/aistudio/68c620f5-9b88-4e2c-9a3a-e26b6f680888_8ea491c2.jpg', cols: 2, rows: 2, frame: 2, chromaKey: true },
-  evil_warlock: { src: '/assets/aistudio/68c620f5-9b88-4e2c-9a3a-e26b6f680888_8ea491c2.jpg', cols: 2, rows: 2, frame: 3, chromaKey: true },
+  ghost: { src: './assets/aistudio/68c620f5-9b88-4e2c-9a3a-e26b6f680888_8ea491c2.jpg', cols: 2, rows: 2, frame: 2, chromaKey: true },
+  evil_warlock: { src: './assets/aistudio/68c620f5-9b88-4e2c-9a3a-e26b6f680888_8ea491c2.jpg', cols: 2, rows: 2, frame: 3, chromaKey: true },
 };
 
 const proceduralCache = new Map<SpriteKey, HTMLCanvasElement>();
@@ -610,20 +610,21 @@ const inFlightLoads = new Set<string>();
 
 export async function preloadSpriteEntry(key: SpriteKey, entry: SpriteConfigEntry): Promise<void> {
   if (!entry.src) return;
-  const sig = `${key}:${entry.src}:${entry.sx ?? ''}:${entry.sy ?? ''}:${entry.cols ?? ''}:${entry.rows ?? ''}:${entry.frame ?? ''}:${entry.chromaKey ?? ''}`;
+  const resolvedSrc = entry.src.startsWith('/assets/') ? `.${entry.src}` : entry.src;
+  const sig = `${key}:${resolvedSrc}:${entry.sx ?? ''}:${entry.sy ?? ''}:${entry.cols ?? ''}:${entry.rows ?? ''}:${entry.frame ?? ''}:${entry.chromaKey ?? ''}`;
   if (inFlightLoads.has(sig)) return;
   inFlightLoads.add(sig);
 
   try {
-    let img = imageCache.get(entry.src);
+    let img = imageCache.get(resolvedSrc);
     if (!img) {
       img = new Image();
       img.crossOrigin = 'anonymous';
-      imageCache.set(entry.src, img);
+      imageCache.set(resolvedSrc, img);
       await new Promise<void>((resolve) => {
         img!.onload = () => resolve();
         img!.onerror = () => resolve();
-        img!.src = entry.src;
+        img!.src = resolvedSrc;
       });
     } else if (!img.complete) {
       await new Promise<void>((resolve) => {
